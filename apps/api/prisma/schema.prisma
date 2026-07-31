@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FinishTier {
+  ECONOMY
+  STANDARD
+  PREMIUM
+}
+
+enum PaymentMethod {
+  CARD
+  APPLE_PAY
+  GOOGLE_PAY
+  PLAID_ACH
+  PHYSICAL_CHECK
+}
+
+enum BookingStatus {
+  DRAFT
+  SLOT_HELD
+  CONFIRMED
+  PENDING_CHECK_RECEIPT
+  CANCELLED
+}
+
+model RegionalCrew {
+  id           String             @id @default(uuid())
+  name         String
+  serviceZips  String[]           // Array of Zip codes strictly assigned to this crew
+  dailyCapacityHours Int          @default(8)
+  schedules    CrewSchedule[]
+  bookings     Booking[]
+  createdAt    DateTime           @default(now())
+}
+
+model CrewSchedule {
+  id         String       @id @default(uuid())
+  crewId     String
+  crew       RegionalCrew @relation(fields: [crewId], references: [id])
+  date       DateTime
+  bookedHours Int          @default(0)
+  isBlocked  Boolean      @default(false)
+}
+
+model Booking {
+  id                  String        @id @default(uuid())
+  status              BookingStatus @default(DRAFT)
+  
+  // Step 1: Contact & Location
+  fullName            String
+  phone               String
+  email               String
+  address             String
+  city                String
+  state               String
+  zipCode             String
+  
+  // Step 2: Dimensions
+  lengthFt            Float
+  widthFt             Float
+  heightFt            Float
+  calculatedSqFt      Float
+  surfaces            String[]
+  prepNeeds           String[]
+  
+  // Step 3: Scope & Paint
+  primaryScope        String
+  finishTier          FinishTier
+  paintBrand          String
+  customColorCode     String?
+  localStoreDetails   String?
+  
+  // Step 4: Photo Evidence
+  photos              PhotoUpload[]
+  
+  // Step 5: Calendar Reservation & Sizing
+  crewId              String?
+  crew                RegionalCrew? @relation(fields: [crewId], references: [id])
+  estimatedHours      Float
+  holdExpiresAt       DateTime?     // 15-minute temporary lock timestamp
+  scheduledStartDate  DateTime?
+  scheduledEndDate    DateTime?
+  
+  // Step 6: Payment & Check Tracking
+  paymentMethod       PaymentMethod?
+  depositAmountCents  Int?
+  isDepositPaid       Boolean       @default(false)
+  checkTrackingNumber String?       // USPS/FedEx tracking for check payments
+  checkReceivedAt     DateTime?
+  
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model PhotoUpload {
+  id        String   @id @default(uuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fileUrl   String
+  fileName  String
+  createdAt DateTime @default(now())
+}

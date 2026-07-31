@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: handyman_db
+    environment:
+      POSTGRES_USER: handyman_admin
+      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_DB: handyman_booking
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

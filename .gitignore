@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js build output
+.next/
+**/build/
+**/dist/
+
+# Environment files
+.env*
+!.env.example
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
